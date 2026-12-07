@@ -95,6 +95,26 @@ describe('measurement tools against known answers', () => {
   });
 });
 
+describe('hostile and oversized inputs', () => {
+  it('rejects impossible days and weeks instead of computing nonsense', () => {
+    const t = toolById('dose')!;
+    expect(() => t.run(validate(t.params, { log: Array.from({ length: 30 }, () => 'x, 100, 1h').join('\n') }).values)).toThrow(/24/);
+    const l = toolById('listen')!;
+    expect(() => l.run(validate(l.params, { log: 'x, 90, 24h, 21' }).values)).toThrow(/168/);
+  });
+  it('treats markup in free text as plain data', () => {
+    const r = run('dose', { log: '<img src=x onerror=alert(1)>, 90, 1h' });
+    expect(r.tables[0].rows[0][0]).toBe('<img src=x onerror=alert(1)>');
+  });
+  it('validation ignores prototype keys', () => {
+    const t = toolById('sii')!;
+    const raw = JSON.parse('{"__proto__": {"polluted": 1}, "constructor": "x", "speech": "60"}');
+    const { values } = validate(t.params, raw);
+    expect(({} as Record<string, unknown>).polluted).toBeUndefined();
+    expect(values.speech).toBe(60);
+  });
+});
+
 describe('hearing tools', () => {
   it('threshold finder: simulated tests are unbiased to within 3 dB on average', () => {
     const r = run('threshold', { runs: '60' });

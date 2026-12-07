@@ -147,7 +147,7 @@ function route(): void {
   if (m) {
     const tool = toolById(m[1]);
     if (tool) {
-      const raw: Record<string, string> = {};
+      const raw: Record<string, string> = Object.create(null);
       new URLSearchParams(m[2] ?? '').forEach((v, k) => { if (Object.keys(raw).length < 30) raw[k] = v.slice(0, 2000); });
       main.append(renderToolPage(tool, raw, go));
       document.title = `${tool.title} · Hearloom`;

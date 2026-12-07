@@ -48,6 +48,8 @@ export const listen: Tool = {
   run(v) {
     const { s, errors } = parseSessions(v.log as string);
     if (!s.length) throw new InputError(errors[0] ?? 'Add at least one listening session.');
+    const week = s.reduce((t, x) => t + x.hours * x.perWeek, 0);
+    if (week > 168) throw new InputError(`The sessions add up to ${week.toFixed(0)} h; a week has 168.`);
     const allowance = WEEKLY_ALLOWANCE[v.mode as 'adult' | 'sensitive'];
     const parts = s.map((x) => ({ ...x, dose: paSqHours(x.level, x.hours * x.perWeek) }));
     const total = parts.reduce((t, p) => t + p.dose, 0);

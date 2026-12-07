@@ -62,7 +62,7 @@ export const cochlea: Tool = {
         { label: 'Phase at the peak', value: fmt(healthy.phase[Math.round((healthy.peakMm / COCHLEA_LENGTH_MM) * (healthy.mm.length - 1))], 1), unit: 'cycles' },
       ],
       charts: [
-        { title: 'Travelling-wave envelope along the basilar membrane', type: 'line', xLabel: 'Distance from the base (mm)', yLabel: 'Velocity (healthy peak = 1)', series: [
+        { title: 'Travelling-wave envelope along the basilar membrane', type: 'line', yDomain: [0, 1.05], xDomain: [0, 35], xLabel: 'Distance from the base (mm)', yLabel: 'Velocity (healthy peak = 1)', series: [
           { name: 'Healthy', points: pts(healthy, 1), color: 0 },
           { name: `With this ${name} ear`, points: pts(damaged, rel), color: 3 },
           { name: 'Greenwood place', points: [[placeMm(f), 0], [placeMm(f), 1]], dashed: true, color: 2 },

@@ -194,3 +194,13 @@ describe('cochlea', () => {
     expect(Math.abs(a.peakMm - b.peakMm)).toBeLessThan(0.15);
   });
 });
+
+import { csvCell } from '../src/ui/export';
+describe('CSV export', () => {
+  it('neutralises spreadsheet formulas but keeps negative numbers', () => {
+    expect(csvCell('=HYPERLINK("http://x")')).toBe(`"'=HYPERLINK(""http://x"")"`);
+    expect(csvCell('+1+1')).toBe("'+1+1");
+    expect(csvCell('-5')).toBe('-5');
+    expect(csvCell('a,b')).toBe('"a,b"');
+  });
+});

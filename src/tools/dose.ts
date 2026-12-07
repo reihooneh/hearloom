@@ -27,6 +27,8 @@ export const dose: Tool = {
   run(v) {
     const { acts, errors } = parseActivities(v.log as string);
     if (!acts.length) throw new InputError(errors[0] ?? 'Add at least one activity.');
+    const day = acts.reduce((t, a) => t + a.hours, 0);
+    if (day > 24) throw new InputError(`The activities add up to ${day.toFixed(1)} h; a day has 24.`);
     const c = v.crit as Criterion;
     const r = computeDose(c, acts);
     const lex = lex8h(acts);
