@@ -9,6 +9,7 @@ import { designChannels, runWdrc, WDRC_FS } from './wdrc';
 import { nalR } from '../core/hearing';
 
 const BANDS = [250, 500, 1000, 2000, 4000, 8000];
+const hz = (f: number) => (f >= 1000 ? `${f / 1000} kHz` : `${f} Hz`);
 
 /**
  * Hearing-loss simulation for a normal listener: per STFT frame and octave
@@ -116,9 +117,9 @@ export const simulate: Tool = {
     const lab = (f: number) => (f >= 1000 ? `${f / 1000}k` : `${f}`);
     const aidName = v.aid === 'none' ? 'no hearing aid' : v.aid === 'nalr' ? 'a linear NAL-R aid' : 'a compression aid';
     return {
-      headline: `Through the ${name} ear with ${aidName}, ${lab(BANDS[avgG.indexOf(Math.min(...avgG))])} Hz loses most (${fmt(-Math.min(...avgG), 0)} dB on average); overall ${fmt(lostDb, 0)} dB quieter.`,
+      headline: `Through the ${name} ear with ${aidName}, the ${hz(BANDS[avgG.indexOf(Math.min(...avgG))])} band loses most (${fmt(-Math.min(...avgG), 0)} dB on average); overall ${fmt(lostDb, 0)} dB quieter.`,
       stats: [
-        ...BANDS.filter((_, i) => i % 2 === 1).map((f) => ({ label: `${lab(f)} Hz loss`, value: fmt(-avgG[BANDS.indexOf(f)], 0), unit: 'dB', tone: (-avgG[BANDS.indexOf(f)] > 30 ? 'bad' : -avgG[BANDS.indexOf(f)] > 12 ? 'warn' : 'good') as 'bad' | 'warn' | 'good' })),
+        ...BANDS.filter((_, i) => i % 2 === 1).map((f) => ({ label: `${hz(f)} loss`, value: fmt(-avgG[BANDS.indexOf(f)], 0), unit: 'dB', tone: (-avgG[BANDS.indexOf(f)] > 30 ? 'bad' : -avgG[BANDS.indexOf(f)] > 12 ? 'warn' : 'good') as 'bad' | 'warn' | 'good' })),
         { label: 'Overall loss', value: fmt(lostDb, 0), unit: 'dB' },
       ],
       charts: [{ title: 'Long-term spectrum: what a normal ear gets vs. this ear', type: 'line', xLog: true, xLabel: 'Frequency (Hz)', yLabel: 'Level per bin (dB SPL)',
