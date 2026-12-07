@@ -38,7 +38,7 @@ export function simulateLoss(x: Float64Array, fs: number, ear: EarData, smear: b
       const L = splOf(Math.sqrt((4 * e[b]) / (N * N)) + 1e-12);
       const T = Tspl[b], Nn = Nspl[b];
       const Lout = L >= 100 ? L : 100 - ((100 - L) * (100 - Nn)) / Math.max(1, 100 - T);
-      return Math.min(0, Lout - L);
+      return Math.max(-80, Math.min(0, Lout - L));
     });
     gains.push(g);
     if (smear) {
@@ -119,7 +119,7 @@ export const simulate: Tool = {
       headline: `Through the ${name} ear with ${aidName}, ${lab(BANDS[avgG.indexOf(Math.min(...avgG))])} Hz loses most (${fmt(-Math.min(...avgG), 0)} dB on average); overall ${fmt(lostDb, 0)} dB quieter.`,
       stats: [
         ...BANDS.filter((_, i) => i % 2 === 1).map((f) => ({ label: `${lab(f)} Hz loss`, value: fmt(-avgG[BANDS.indexOf(f)], 0), unit: 'dB', tone: (-avgG[BANDS.indexOf(f)] > 30 ? 'bad' : -avgG[BANDS.indexOf(f)] > 12 ? 'warn' : 'good') as 'bad' | 'warn' | 'good' })),
-        { label: 'Overall', value: fmt(-lostDb, 0), unit: 'dB' },
+        { label: 'Overall loss', value: fmt(lostDb, 0), unit: 'dB' },
       ],
       charts: [{ title: 'Long-term spectrum: what a normal ear gets vs. this ear', type: 'line', xLog: true, xLabel: 'Frequency (Hz)', yLabel: 'Level per bin (dB SPL)',
         xTicks: [125, 250, 500, 1000, 2000, 4000, 8000], xTickLabels: ['125', '250', '500', '1k', '2k', '4k', '8k'],

@@ -35,11 +35,11 @@ export const classify: Tool = {
     if (worse.r.pta >= 80) flags.push('Profound loss in at least one ear: cochlear implant assessment may be relevant.');
     const stats: Stat[] = [
       { label: 'WHO grade (better ear)', value: overall.name, tone: overall.tone, note: `${fmt(better.r.pta)} dB HL, ${overall.range}` },
-      ...ears.map((x) => ({ label: `${x.name} PTA4`, value: fmt(x.r.pta), unit: 'dB HL', tone: x.r.grade.tone, note: `${x.r.grade.name}; ${x.r.type.toLowerCase()}` }) as Stat),
+      ...ears.map((x) => ({ label: `${x.name} PTA4`, value: fmt(x.r.pta), unit: 'dB HL', tone: x.r.grade.tone, note: x.r.type.startsWith('Unknown') ? `${x.r.grade.name}; type needs bone conduction` : `${x.r.grade.name}; ${x.r.type.toLowerCase()}` }) as Stat),
       { label: 'Referral flags', value: String(flags.length), tone: flags.length ? 'bad' : 'good' },
     ];
     return {
-      headline: `${unilateral ? 'Unilateral' : overall.name} hearing loss${unilateral ? ` (${worse.name.toLowerCase()} ear ${worse.r.grade.name.toLowerCase()})` : ''}; ${ears.map((x) => `${x.name.toLowerCase()}: ${x.r.config.toLowerCase()}, ${x.r.type.toLowerCase()}`).join('; ')}${flags.length ? ' — see flags.' : '.'}`,
+      headline: `${unilateral ? 'Unilateral' : overall.name} hearing loss${unilateral ? ` (${worse.name.toLowerCase()} ear ${worse.r.grade.name.toLowerCase()})` : ''}; ${ears.map((x) => `${x.name.toLowerCase()}: ${x.r.config.toLowerCase()}${x.r.type.startsWith('Unknown') ? '' : `, ${x.r.type.toLowerCase()}`}`).join('; ')}${flags.length ? ' — see flags.' : '.'}`,
       stats,
       charts: [audiogramChart(a, 'Audiogram with WHO grade bands')],
       tables: [
