@@ -133,7 +133,7 @@ export function cascadeResponse(sections: readonly Biquad[], f: number, fs: numb
  * Butterworth band-pass of prototype order `order` between f1 and f2 Hz:
  * analogue low-pass poles -> low-pass-to-band-pass transform -> bilinear
  * transform with pre-warped edges -> conjugate pairs grouped into biquads.
- * Gain is normalised to exactly 1 at the geometric centre frequency.
+ * Gain is normalised to exactly 1 at the passband peak.
  */
 export function butterBandpass(order: number, f1: number, f2: number, fs: number): Biquad[] {
   const warp = (f: number) => 2 * fs * Math.tan((Math.PI * f) / fs);
@@ -141,23 +141,27 @@ export function butterBandpass(order: number, f1: number, f2: number, fs: number
   const w0 = Math.sqrt(w1 * w2);
   const bw = w2 - w1;
   const sections: Biquad[] = [];
+  const realZ: number[] = [];
   for (let k = 0; k < order; k++) {
     const theta = (Math.PI * (2 * k + 1 + order)) / (2 * order);
     const p = cx(Math.cos(theta), Math.sin(theta)); // prototype pole, left half plane
-    // s^2 - p*bw*s + w0^2 = 0 -> two band-pass poles; keep the upper one, its conjugate pairs with it.
+    // s^2 - p*bw*s + w0^2 = 0 -> two band-pass poles
     const pb = cscale(p, bw);
     const disc = csqrt(cadd(cmul(pb, pb), cx(-4 * w0 * w0)));
     for (const sgn of [1, -1]) {
       const s = cscale(cadd(pb, cscale(disc, sgn)), 0.5);
-      if (s.im < 0) continue; // conjugate is implied
       // bilinear: z = (2fs + s)/(2fs - s)
       const z = cdiv(cadd(cx(2 * fs), s), cadd(cx(2 * fs), cscale(s, -1)));
-      // section with zeros at z=+1 and z=-1 (one band-pass zero at DC, one at Nyquist)
+      if (Math.abs(z.im) < 1e-12) { realZ.push(z.re); continue; } // very wide bands give real poles
+      if (z.im < 0) continue; // its conjugate is implied by the section
+      // zeros at z=+1 and z=-1 (one band-pass zero at DC, one at Nyquist)
       sections.push({ b0: 1, b1: 0, b2: -1, a1: -2 * z.re, a2: z.re * z.re + z.im * z.im });
     }
   }
-  // normalise gain at centre
-  const fc = Math.sqrt(f1 * f2);
+  realZ.sort((a, b) => a - b);
+  for (let i = 0; i + 1 < realZ.length; i += 2) sections.push({ b0: 1, b1: 0, b2: -1, a1: -(realZ[i] + realZ[i + 1]), a2: realZ[i] * realZ[i + 1] });
+  // normalise gain at the digital image of the analogue centre (the true peak)
+  const fc = (fs / Math.PI) * Math.atan(w0 / (2 * fs));
   const g = cabs(cascadeResponse(sections, fc, fs));
   const per = Math.pow(1 / g, 1 / sections.length);
   return sections.map((s) => ({ ...s, b0: s.b0 * per, b1: s.b1 * per, b2: s.b2 * per }));

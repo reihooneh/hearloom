@@ -163,3 +163,10 @@ export function nelderMead(f: (x: number[]) => number, x0: number[], step: numbe
   for (let i = 1; i <= n; i++) if (vals[i] < vals[best]) best = i;
   return { x: simplex[best], fx: vals[best], iters };
 }
+
+/** Largest absolute value (loop, so it is safe for arrays of millions of samples). */
+export function peakAbs(x: ArrayLike<number>): number {
+  let m = 0;
+  for (let i = 0; i < x.length; i++) { const a = Math.abs(x[i]); if (a > m) m = a; }
+  return m;
+}

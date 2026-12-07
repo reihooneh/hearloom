@@ -16,7 +16,7 @@ export const placeMm = (f: number): number => COCHLEA_LENGTH_MM * (1 - greenwood
 /** Damping ratio of a healthy (actively amplified) partition. */
 export const HEALTHY_DAMPING = 0.02;
 /** Outer-hair-cell loss of `lossDb` modelled as extra damping (less amplification, broader tuning). */
-export const dampingForLoss = (lossDb: number): number => Math.min(0.4, HEALTHY_DAMPING * Math.pow(10, Math.max(0, Math.min(lossDb, 65)) / 50));
+export const dampingForLoss = (lossDb: number): number => Math.min(0.6, HEALTHY_DAMPING * Math.pow(10, Math.max(0, Math.min(lossDb, 65)) / 35));
 
 export interface WaveOptions { n?: number; damping?: number; dampingAt?: (mmFromBase: number) => number }
 export interface Wave { mm: Float64Array; amp: Float64Array; phase: Float64Array; peakMm: number; cfMm: number; peakVelocity: number }

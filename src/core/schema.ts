@@ -35,7 +35,7 @@ export interface Chart {
 }
 export interface Table { title: string; columns: string[]; rows: (string | number)[][] }
 export interface AudioClip { label: string; fs: number; samples: Float32Array }
-export interface Chain { tool: string; label: string; values: Values }
+export interface Chain { tool: string; label: string; values: { [k: string]: string | number | boolean | undefined } }
 
 export interface Result {
   headline: string;
