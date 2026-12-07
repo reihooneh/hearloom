@@ -148,7 +148,7 @@ input[aria-invalid="true"] { border-color: var(--bad); }
 .crumb { font-size: .9rem; color: var(--muted); }
 .tool-head { margin-bottom: 22px; max-width: 900px; }
 .tool-head h1 { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-.tool-head .tool-icon { width: 48px; height: 48px; border-radius: 14px; background: var(--plum); color: #f3a68f; font-size: 1.4rem; }
+.tool-head .tool-icon { width: 48px; height: 48px; border-radius: 14px; background: #3b1f3a; color: #f3a68f; font-size: 1.4rem; }
 .technique { font-size: .95rem; display: flex; gap: 8px; align-items: baseline; flex-wrap: wrap; }
 .tag { font: 500 .72rem var(--mono); text-transform: uppercase; letter-spacing: .08em; padding: 2px 8px; border-radius: 6px; background: var(--teal); color: var(--card); flex: none; }
 .tool-grid { display: grid; grid-template-columns: minmax(0, 360px) minmax(0, 1fr); gap: 24px; align-items: start; }
