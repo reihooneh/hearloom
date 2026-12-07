@@ -1,0 +1,7 @@
+node_modules/
+site/dist/
+site/fonts/
+test-results/
+playwright-report/
+.DS_Store
+*.log
